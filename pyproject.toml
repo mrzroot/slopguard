@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slopguard"
+version = "1.0.0"
+description = "Offline-first guard against slopsquatting, hallucinated packages, fake library APIs, and invented CLI flags in AI-generated code."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mohammadreza Zare (mrzroot)" }]
+requires-python = ">=3.9"
+keywords = ["ai", "security", "slopsquatting", "hallucination", "static-analysis", "pre-commit", "python", "javascript", "ci"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://mrzroot.github.io/slopguard/"
+Repository = "https://github.com/mrzroot/slopguard"
+
+[project.scripts]
+slopguard = "slopguard.cli:main"
+
+[tool.setuptools]
+packages = ["slopguard"]

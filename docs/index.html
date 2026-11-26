@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>slopguard · Anti-Slopsquatting &amp; Hallucinated API Guard</title>
+  <meta name="description" content="Catch AI-hallucinated packages, slopsquatting lookalikes, fake Python/JS APIs, and invented CLI flags before commit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#0d1016; --surface:#151a23; --surface2:#1e2432; --border:#2b3346; --text:#eef2f7; --muted:#9aa5b6; --accent:#34d399; --bad:#f87171; --warn:#fbbf24; }
+    [data-theme="light"] { --bg:#f7f4ee; --surface:#ffffff; --surface2:#eeeae0; --border:#dbd4c6; --text:#181a1f; --muted:#5c6472; --accent:#059669; --bad:#dc2626; --warn:#d97706; }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn",system-ui,sans-serif;line-height:1.65}
+    code,pre,textarea{font-family:"JetBrains Mono","Vazirmatn",monospace}
+    .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+    .badge{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);color:var(--accent)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:10px;font-family:inherit;font-size:.88rem;text-decoration:none}
+    .btn-primary{background:var(--accent);color:#062016;border-color:transparent;font-weight:700}
+    .hero,.lab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:20px}
+    h1{margin:0 0 10px;font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.2}
+    .lead{color:var(--muted);margin:0 0 16px;max-width:72ch}
+    pre{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem;margin:0}
+    textarea{width:100%;min-height:175px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.82rem}
+    footer{margin-top:36px;color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    footer a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span>🛡️ slopguard</span><span class="badge">v1.0.0 · MIT</span></div>
+      <div class="controls">
+        <button id="langBtn" type="button">فارسی / EN</button>
+        <button id="themeBtn" type="button">☀️ / 🌙</button>
+        <a class="btn" href="https://github.com/mrzroot/slopguard" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://mrzroot.github.io/">mrzroot</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 data-i18n="title">Guard Against Slopsquatting &amp; AI-Hallucinated APIs</h1>
+      <p class="lead" data-i18n="lead">Offline-first scanner for Python, JS/TS, and CLI commands. Catches typosquatted/slopsquatted package names, hallucinated stdlib symbols, and non-existent CLI flags in pre-commit or CI.</p>
+      <pre><code>slopguard scan src/ --json
+slopguard scan --staged --strict
+slopguard scan app.py --check-registry</code></pre>
+    </section>
+
+    <section class="lab">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h2 style="margin:0" data-i18n="labTitle">Browser AI-Snippet &amp; Slopsquat Scanner</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="loadBad" type="button" data-i18n="sBad">Hallucinated Sample</button>
+          <button id="loadGood" type="button" data-i18n="sGood">Clean Sample</button>
+          <button class="btn-primary" id="scanBtn" type="button" data-i18n="scan">Scan Snippet</button>
+        </div>
+      </div>
+      <textarea id="codeIn"></textarea>
+      <div id="summary" style="margin:12px 0;font-weight:700"></div>
+      <pre id="out"></pre>
+    </section>
+
+    <footer>
+      <span>slopguard v1.0.0 · <a href="https://github.com/mrzroot/slopguard/releases/tag/v1.0.0">Release v1.0.0</a></span>
+      <span>Built by <a href="https://mrzroot.github.io/">Mohammadreza Zare (mrzroot)</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        title: "Guard Against Slopsquatting & AI-Hallucinated APIs",
+        lead: "Offline-first scanner for Python, JS/TS, and CLI commands. Catches typosquatted/slopsquatted package names, hallucinated stdlib symbols, and non-existent CLI flags in pre-commit or CI.",
+        labTitle: "Browser AI-Snippet & Slopsquat Scanner",
+        sBad: "Hallucinated Sample",
+        sGood: "Clean Sample",
+        scan: "Scan Snippet"
+      },
+      fa: {
+        title: "نگهبان ضد Slopsquatting و توهم API در کدهای هوش مصنوعی",
+        lead: "اسکنر آفلاین برای کدهای Python، JS/TS و دستورات CLI که نام پکیج‌های جعلی یا شبه‌تایپ، متدهای خیالی و فلگ‌های غیرواقعی را پیش از کامیت متوقف می‌کند.",
+        labTitle: "اسکنر زنده کد و تشخیص Slopsquat در مرورگر",
+        sBad: "نمونه کد دارای توهم AI",
+        sGood: "نمونه کد سالم",
+        scan: "اسکن کد"
+      }
+    };
+
+    const BAD_SAMPLE = [
+      "import reqeusts",
+      "import python_fastapi",
+      'import { client } from "axois";',
+      "# run: pytest --no-warnings -q && pip install --save httpx"
+    ].join("\n");
+
+    const GOOD_SAMPLE = [
+      "import json",
+      "import requests",
+      'import { z } from "zod";',
+      "# run: pytest -p no:warnings -q"
+    ].join("\n");
+
+    const TOP = ["requests", "fastapi", "httpx", "pydantic", "pytest", "axios", "zod", "express", "openai", "anthropic"];
+    const BAD_FLAGS = {
+      "pytest --no-warnings": "Use `pytest -p no:warnings` instead of `--no-warnings`.",
+      "pip install --save": "pip has no `--save` flag.",
+      "git commit --amend-message": "Use `git commit --amend -m`."
+    };
+
+    function lev(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function runScan() {
+      const lines = document.getElementById("codeIn").value.split(/\r?\n/);
+      const findings = [];
+      lines.forEach((line, idx) => {
+        const ln = idx + 1;
+        const mPy = /^\s*(?:import|from)\s+([A-Za-z0-9_]+)/.exec(line);
+        const mJs = /(?:import\s+.*from\s+|require\s*\(\s*)["']([^"']+)["']/.exec(line);
+        const pkg = (mPy?.[1] || mJs?.[1] || "").toLowerCase().replace(/_/g, "-");
+        if (pkg && !["json", "os", "sys", "requests", "zod"].includes(pkg)) {
+          const hit = TOP.find((t) => lev(pkg, t) <= 2 && pkg !== t);
+          if (hit) findings.push({ line: ln, rule: "slopsquat-risk", severity: "high", symbol: pkg, message: `Looks like typosquat of '${hit}'` });
+          else if (/^(python-|ai-)/.test(pkg) && TOP.some((t) => pkg.includes(t))) {
+            findings.push({ line: ln, rule: "slopsquat-risk", severity: "high", symbol: pkg, message: `Suspicious AI affix package name '${pkg}'` });
+          }
+        }
+        for (const [pat, msg] of Object.entries(BAD_FLAGS)) {
+          if (line.includes(pat)) findings.push({ line: ln, rule: "hallucinated-cli-flag", severity: "medium", symbol: pat, message: msg });
+        }
+      });
+      document.getElementById("summary").textContent = findings.length === 0 ? "PASS: 0 findings" : `BLOCKED: ${findings.length} finding(s)`;
+      document.getElementById("summary").style.color = findings.length === 0 ? "var(--accent)" : "var(--bad)";
+      document.getElementById("out").textContent = JSON.stringify({ findings }, null, 2);
+    }
+
+    document.getElementById("loadBad").addEventListener("click", () => { document.getElementById("codeIn").value = BAD_SAMPLE; runScan(); });
+    document.getElementById("loadGood").addEventListener("click", () => { document.getElementById("codeIn").value = GOOD_SAMPLE; runScan(); });
+    document.getElementById("scanBtn").addEventListener("click", runScan);
+    let lang = "en";
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "fa" : "en";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+      for (const el of document.querySelectorAll("[data-i18n]")) {
+        const k = el.getAttribute("data-i18n");
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      }
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("codeIn").value = BAD_SAMPLE;
+    runScan();
+  </script>
+</body>
+</html>
