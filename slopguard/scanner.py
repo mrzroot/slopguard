@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.machinery
 import importlib.metadata
 import importlib.util
 import json
@@ -157,10 +158,21 @@ def _check_registry(pkg: str, ecosystem: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _find_spec_without_import(module_name: str) -> Optional[Any]:
+    """Like importlib.util.find_spec, but never imports (executes) parent packages."""
+    parent = module_name.rpartition(".")[0]
+    if not parent or parent in sys.modules:
+        return importlib.util.find_spec(module_name)  # nothing left to import
+    parent_spec = _find_spec_without_import(parent)
+    if parent_spec is None or not parent_spec.submodule_search_locations:
+        return None
+    return importlib.machinery.PathFinder.find_spec(module_name, parent_spec.submodule_search_locations)
+
+
 def _inspect_module_exports(module_name: str) -> Optional[Set[str]]:
     """Safely inspect module top-level definitions via AST without importing user code."""
     try:
-        spec = importlib.util.find_spec(module_name)
+        spec = _find_spec_without_import(module_name)
     except Exception:
         return None
     if spec is None or not spec.origin or not spec.origin.endswith(".py"):

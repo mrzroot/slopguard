@@ -43,3 +43,21 @@ def test_detects_js_uninstalled_and_passes_valid_code(tmp_path: Path, capsys):
     assert main(["scan", str(bad_js), "--root", str(tmp_path), "--json"]) == 1
     out = json.loads(capsys.readouterr().out)
     assert out["findings"][0]["rule"] == "slopsquat-risk"
+
+
+def test_dotted_import_lookup_does_not_execute_parent_package(tmp_path: Path, monkeypatch):
+    pkg = tmp_path / "sg_sideeffect_pkg"
+    pkg.mkdir()
+    # importing the package would drop a marker file next to it
+    (pkg / "__init__.py").write_text(
+        "import pathlib\npathlib.Path(__file__).with_name('IMPORTED').touch()\n", encoding="utf-8"
+    )
+    (pkg / "sub.py").write_text("def real_helper():\n    pass\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    src = tmp_path / "agent_output.py"
+    src.write_text("from sg_sideeffect_pkg.sub import real_helper, fake_helper\n", encoding="utf-8")
+
+    report = scan_paths([str(src)], root=str(tmp_path))
+    assert not (pkg / "IMPORTED").exists(), "scanner imported (executed) the parent package"
+    symbols = {f["symbol"] for f in report["findings"] if f["rule"] == "hallucinated-symbol"}
+    assert symbols == {"sg_sideeffect_pkg.sub.fake_helper"}
