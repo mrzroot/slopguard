@@ -1,173 +1,143 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="dark" data-theme-mode="system">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>slopguard · Anti-Slopsquatting &amp; Hallucinated API Guard</title>
-  <meta name="description" content="Catch AI-hallucinated packages, slopsquatting lookalikes, fake Python/JS APIs, and invented CLI flags before commit." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
-  <style>
-    :root { --bg:#120e0a; --surface:#1b1510; --surface2:#261e16; --border:#3b2f23; --text:#f5efe6; --muted:#b6a897; --accent:#f2b84b; --accent2:#d9822b; --on-accent:#1a1106; --bad:#f87171; --warn:#fbbf24; }
-    [data-theme="light"] { --bg:#faf4e6; --surface:#fffdf8; --surface2:#f2e9d8; --border:#dfd2bc; --text:#1c1610; --muted:#5e5042; --accent:#b8470a; --accent2:#92400e; --on-accent:#fffdf8; --bad:#dc2626; --warn:#b45309; }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn",system-ui,sans-serif;line-height:1.65}
-    code,pre,textarea{font-family:"JetBrains Mono","Vazirmatn",monospace}
-    .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
-    .badge{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);color:var(--accent)}
-    .controls{display:flex;gap:8px;flex-wrap:wrap}
-    button,.btn{cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:10px;font-family:inherit;font-size:.88rem;text-decoration:none}
-    button:hover,.btn:hover{border-color:var(--accent)}
-    .btn-primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
-    .hero,.lab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:20px}
-    h1{margin:0 0 10px;font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.2}
-    .lead{color:var(--muted);margin:0 0 16px;max-width:72ch}
-    pre{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem;margin:0}
-    textarea{width:100%;min-height:175px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.82rem}
-    footer{margin-top:36px;color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-    footer a{color:var(--accent)}
-  </style>
-<link rel="stylesheet" href="/assets/studio-mark.css"><script defer src="motion.js"></script></head>
+  <title>slopguard · Anti-Slopsquatting &amp; Hallucinated CLI Flag Guard</title>
+  <meta name="description" content="Offline-first guard against slopsquatting, hallucinated PyPI/npm packages, fake library symbols, and invented CLI flags in AI-generated code." />
+  <link rel="canonical" href="https://mrzroot.github.io/slopguard/" />
+  <meta property="og:title" content="slopguard · Supply-Chain Quarantine Lab for AI Code" />
+  <meta property="og:description" content="Catch slopsquatting packages, AST symbol hallucinations, and invented CLI flags offline in pre-commit or CI." />
+  <meta property="og:url" content="https://mrzroot.github.io/slopguard/" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308120f'/%3E%3Cpath d='M8 8l16 16M24 8L8 24' stroke='%23f43f5e' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2334d399' stroke-width='2'/%3E%3C/svg%3E" />
+  <script>
+    (() => {
+      try {
+        const sp = new URLSearchParams(location.search);
+        const qLang = sp.get("lang");
+        const savedLang = localStorage.getItem("mrz-lang");
+        const lang = (qLang === "fa" || qLang === "en") ? qLang : ((savedLang === "fa" || savedLang === "en") ? savedLang : (navigator.language && navigator.language.toLowerCase().startsWith("fa") ? "fa" : "en"));
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+
+        const savedTheme = localStorage.getItem("mrz-theme");
+        const mode = (savedTheme === "dark" || savedTheme === "light" || savedTheme === "system") ? savedTheme : "system";
+        const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = mode === "system" ? (dark ? "dark" : "light") : mode;
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="quarantine.css" />
+</head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><span>🛡️ slopguard</span><span class="badge">v1.0.0 · MIT</span></div>
-      <div class="controls">
-        <button id="langBtn" type="button">فارسی / EN</button>
-        <button id="themeBtn" type="button">☀️ / 🌙</button>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="lab-wrap">
+    <div class="hazard-strip" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#main">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <path d="M10 10l12 12M22 10L10 22" stroke="var(--rose)" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">slopguard</span>
+        <span class="badge" data-i18n="badge">v1.0.0 · PYTHON 3.9+ · ZERO DEPS</span>
+      </a>
+      <nav class="controls" aria-label="Site controls">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-choice="fa" aria-pressed="false">فارسی</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+        </div>
         <a class="btn" href="https://github.com/mrzroot/slopguard" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://mrzroot.github.io/">mrzroot</a>
-      </div>
+        <a class="btn" href="https://mrzroot.github.io/" data-eco>MRZ Atlas</a>
+      </nav>
     </header>
 
-    <section class="hero">
-      <h1 data-i18n="title">Guard Against Slopsquatting &amp; AI-Hallucinated APIs</h1>
-      <p class="lead" data-i18n="lead">Offline-first scanner for Python, JS/TS, and CLI commands. Catches typosquatted/slopsquatted package names, hallucinated stdlib symbols, and non-existent CLI flags in pre-commit or CI.</p>
-      <pre><code>slopguard scan src/ --json
+    <main id="main">
+      <section class="q-hero" aria-labelledby="hero-h1">
+        <div>
+          <span class="eyebrow" data-i18n="eyebrow">ANTI-SLOPSQUATTING &amp; HALLUCINATED FLAG GUARD</span>
+          <h1 id="hero-h1" data-i18n="heroTitle">The Supply-Chain Quarantine Lab for AI Code</h1>
+          <p class="lead" data-i18n="heroLead">AI coding assistants invent plausible-looking packages (creating slopsquatting attack targets), fabricate library methods, and emit fake CLI flags like pytest --no-warnings. slopguard audits Python, JS/TS, and shell diffs offline without executing untrusted code.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#scanner-lab" data-i18n="ctaLab">Open Quarantine Scanner</a>
+            <a class="btn" href="https://github.com/mrzroot/slopguard#readme" target="_blank" rel="noopener" data-i18n="ctaRepo">Source &amp; Corpus</a>
+          </div>
+          <pre class="cli-box"><code>pip install .
+slopguard scan src/ --json
 slopguard scan --staged --strict
-slopguard scan app.py --check-registry</code></pre>
-    </section>
-
-    <section class="lab">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-        <h2 style="margin:0" data-i18n="labTitle">Browser AI-Snippet &amp; Slopsquat Scanner</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="loadBad" type="button" data-i18n="sBad">Hallucinated Sample</button>
-          <button id="loadGood" type="button" data-i18n="sGood">Clean Sample</button>
-          <button class="btn-primary" id="scanBtn" type="button" data-i18n="scan">Scan Snippet</button>
+slopguard scan --diff HEAD~1 --check-registry</code></pre>
         </div>
-      </div>
-      <textarea id="codeIn"></textarea>
-      <div id="summary" style="margin:12px 0;font-weight:700"></div>
-      <pre id="out"></pre>
-    </section>
 
-    <footer>
-      <span>slopguard v1.0.0 · <a href="https://github.com/mrzroot/slopguard/releases/tag/v1.0.0">Release v1.0.0</a></span>
-      <span>Built by <a href="https://mrzroot.github.io/">Mohammadreza Zare (mrzroot)</a></span>
+        <div class="conveyor-box">
+          <div class="conveyor-head">
+            <span data-i18n="convTitle">SPECTRAL QUARANTINE CONVEYOR</span>
+            <span data-i18n="convHint">Live findings from scanner</span>
+          </div>
+          <canvas id="conveyorCanvas" aria-label="Spectral package and CLI flag quarantine animation"></canvas>
+        </div>
+      </section>
+
+      <section class="scanner-lab" id="scanner-lab" aria-labelledby="lab-h2">
+        <div class="lab-top">
+          <h2 id="lab-h2" data-i18n="labTitle">Interactive Package &amp; CLI Flag Quarantine Lab</h2>
+          <span class="badge" data-i18n="labBadge">Browser port of scanner.py + corpus.py (offline)</span>
+        </div>
+
+        <div class="presets">
+          <button type="button" class="preset-btn" data-preset="attack" data-i18n="pAttack">AI Slopsquat + Fake Flags</button>
+          <button type="button" class="preset-btn" data-preset="js" data-i18n="pJs">JS/TS Typosquat + npm Flag</button>
+          <button type="button" class="preset-btn" data-preset="clean" data-i18n="pClean">Clean Stdlib + Valid Flags</button>
+          <button type="button" class="btn btn-primary" id="scanBtn" data-i18n="btnScan">Scan Snippet</button>
+        </div>
+
+        <div class="split">
+          <div>
+            <textarea class="code-in" id="codeIn" aria-label="Code snippet to scan" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="summary-bar" id="summaryBar"></div>
+            <div class="findings-list" id="findingsOut" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="lead" style="margin:14px 0 0;font-size:0.82rem" data-i18n="honestyNote">Note: The browser scanner runs the exact Levenshtein, affix, corpus, and CLI-flag rules from scanner.py/corpus.py; AST symbol resolution against local site-packages requires the Python CLI.</p>
+      </section>
+
+      <section class="cap-grid" aria-label="Scanner Capabilities">
+        <article class="cap-card">
+          <h3 data-i18n="c1Title">Levenshtein Typosquat Guard</h3>
+          <p data-i18n="c1Desc">Detects edit-distance 1–2 lookalikes (reqeusts, axois, fastapii) and AI-style affixes (python-fastapi, requests-py) against bundled PyPI &amp; npm corpora.</p>
+        </article>
+        <article class="cap-card">
+          <h3 data-i18n="c2Title">Safe AST Symbol Inspection</h3>
+          <p data-i18n="c2Desc">CLI uses PathFinder + ast.parse without ever importing parent packages, preventing malicious __init__.py execution during inspection.</p>
+        </article>
+        <article class="cap-card">
+          <h3 data-i18n="c3Title">Hallucinated CLI Flags</h3>
+          <p data-i18n="c3Desc">Catches invented flags across git, pytest, pip, npm, curl, and docker (such as pip --save, pytest --no-warnings, curl --follow-redirects).</p>
+        </article>
+        <article class="cap-card">
+          <h3 data-i18n="c4Title">Git Staged Diff Gate</h3>
+          <p data-i18n="c4Desc">slopguard scan --staged --strict inspects only newly added lines in pre-commit or CI; add --check-registry to verify 404s against PyPI/npm.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span data-i18n="footLeft">slopguard v1.0.0 · Built by Mohammadreza Zare (mrzroot)</span>
+      <div>
+        <a href="https://mrzroot.github.io/" data-eco data-i18n="footPortfolio">MRZ Ecosystem</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/mrzroot/slopguard" target="_blank" rel="noopener" data-i18n="footRepo">GitHub Repository</a>
+      </div>
     </footer>
   </div>
-
-  <script>
-    const I18N = {
-      en: {
-        title: "Guard Against Slopsquatting & AI-Hallucinated APIs",
-        lead: "Offline-first scanner for Python, JS/TS, and CLI commands. Catches typosquatted/slopsquatted package names, hallucinated stdlib symbols, and non-existent CLI flags in pre-commit or CI.",
-        labTitle: "Browser AI-Snippet & Slopsquat Scanner",
-        sBad: "Hallucinated Sample",
-        sGood: "Clean Sample",
-        scan: "Scan Snippet"
-      },
-      fa: {
-        title: "نگهبان ضد Slopsquatting و توهم API در کدهای هوش مصنوعی",
-        lead: "اسکنر آفلاین برای کدهای Python، JS/TS و دستورات CLI که نام پکیج‌های جعلی یا شبه‌تایپ، متدهای خیالی و فلگ‌های غیرواقعی را پیش از کامیت متوقف می‌کند.",
-        labTitle: "اسکنر زنده کد و تشخیص Slopsquat در مرورگر",
-        sBad: "نمونه کد دارای توهم AI",
-        sGood: "نمونه کد سالم",
-        scan: "اسکن کد"
-      }
-    };
-
-    const BAD_SAMPLE = [
-      "import reqeusts",
-      "import python_fastapi",
-      'import { client } from "axois";',
-      "# run: pytest --no-warnings -q && pip install --save httpx"
-    ].join("\n");
-
-    const GOOD_SAMPLE = [
-      "import json",
-      "import requests",
-      'import { z } from "zod";',
-      "# run: pytest -p no:warnings -q"
-    ].join("\n");
-
-    const TOP = ["requests", "fastapi", "httpx", "pydantic", "pytest", "axios", "zod", "express", "openai", "anthropic"];
-    const BAD_FLAGS = {
-      "pytest --no-warnings": "Use `pytest -p no:warnings` instead of `--no-warnings`.",
-      "pip install --save": "pip has no `--save` flag.",
-      "git commit --amend-message": "Use `git commit --amend -m`."
-    };
-
-    function lev(a, b) {
-      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-        }
-      }
-      return dp[a.length][b.length];
-    }
-
-    function runScan() {
-      const lines = document.getElementById("codeIn").value.split(/\r?\n/);
-      const findings = [];
-      lines.forEach((line, idx) => {
-        const ln = idx + 1;
-        const mPy = /^\s*(?:import|from)\s+([A-Za-z0-9_]+)/.exec(line);
-        const mJs = /(?:import\s+.*from\s+|require\s*\(\s*)["']([^"']+)["']/.exec(line);
-        const pkg = (mPy?.[1] || mJs?.[1] || "").toLowerCase().replace(/_/g, "-");
-        if (pkg && !["json", "os", "sys", "requests", "zod"].includes(pkg)) {
-          const hit = TOP.find((t) => lev(pkg, t) <= 2 && pkg !== t);
-          if (hit) findings.push({ line: ln, rule: "slopsquat-risk", severity: "high", symbol: pkg, message: `Looks like typosquat of '${hit}'` });
-          else if (/^(python-|ai-)/.test(pkg) && TOP.some((t) => pkg.includes(t))) {
-            findings.push({ line: ln, rule: "slopsquat-risk", severity: "high", symbol: pkg, message: `Suspicious AI affix package name '${pkg}'` });
-          }
-        }
-        for (const [pat, msg] of Object.entries(BAD_FLAGS)) {
-          if (line.includes(pat)) findings.push({ line: ln, rule: "hallucinated-cli-flag", severity: "medium", symbol: pat, message: msg });
-        }
-      });
-      document.getElementById("summary").textContent = findings.length === 0 ? "PASS: 0 findings" : `BLOCKED: ${findings.length} finding(s)`;
-      document.getElementById("summary").style.color = findings.length === 0 ? "var(--accent)" : "var(--bad)";
-      document.getElementById("out").textContent = JSON.stringify({ findings }, null, 2);
-    }
-
-    document.getElementById("loadBad").addEventListener("click", () => { document.getElementById("codeIn").value = BAD_SAMPLE; runScan(); });
-    document.getElementById("loadGood").addEventListener("click", () => { document.getElementById("codeIn").value = GOOD_SAMPLE; runScan(); });
-    document.getElementById("scanBtn").addEventListener("click", runScan);
-    let lang = "en";
-    document.getElementById("langBtn").addEventListener("click", () => {
-      lang = lang === "en" ? "fa" : "en";
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-      for (const el of document.querySelectorAll("[data-i18n]")) {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[lang][k]) el.textContent = I18N[lang][k];
-      }
-    });
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    });
-
-    document.getElementById("codeIn").value = BAD_SAMPLE;
-    runScan();
-  </script>
-
-
+  <script src="quarantine.js" defer></script>
 </body>
 </html>

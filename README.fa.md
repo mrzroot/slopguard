@@ -2,7 +2,7 @@
 
 > **نگهبان آفلاین در برابر Slopsquatting، پکیج‌های جعلی، متدهای خیالی و فلگ‌های CLI اشتباه در کدهای تولیدشده با AI**
 
-[English](README.md) · [اسکنر تعاملی و مستندات](https://mrzroot.github.io/slopguard/)
+[English](README.md) · [اسکنر تعاملی و مستندات](https://mrzroot.github.io/slopguard/?lang=fa)
 
 مدل‌های هوش مصنوعی گاهی نام پکیج‌هایی را می‌سازند که وجود ندارند (**Slopsquatting**)، متدهای تخیلی روی کتابخانه‌های واقعی صدا می‌زنند یا فلگ‌های اشتباهی مثل `pytest --no-warnings` یا `pip install --save` تولید می‌کنند.
 
