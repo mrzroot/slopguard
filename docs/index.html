@@ -72,7 +72,7 @@ html[data-theme=dark] .mrz-tt .i-moon,html:not([data-theme=dark]) .mrz-tt .i-sun
             <a class="btn btn-primary" href="#scanner-lab" data-i18n="ctaLab">Open Quarantine Scanner</a>
             <a class="btn" href="https://github.com/mrzroot/slopguard#readme" target="_blank" rel="noopener" data-i18n="ctaRepo">Source &amp; Corpus</a>
           </div>
-          <pre class="cli-box"><code>pip install .
+          <pre class="cli-box" tabindex="0"><code>pip install .
 slopguard scan src/ --json
 slopguard scan --staged --strict
 slopguard scan --diff HEAD~1 --check-registry</code></pre>
@@ -106,7 +106,7 @@ slopguard scan --diff HEAD~1 --check-registry</code></pre>
           </div>
           <div>
             <div class="summary-bar" id="summaryBar"></div>
-            <div class="findings-list" id="findingsOut" aria-live="polite"></div>
+            <div class="findings-list" id="findingsOut" aria-live="polite" tabindex="0"></div>
           </div>
         </div>
         <p class="lead" style="margin:14px 0 0;font-size:0.82rem" data-i18n="honestyNote">Note: The browser scanner runs the exact Levenshtein, affix, corpus, and CLI-flag rules from scanner.py/corpus.py; AST symbol resolution against local site-packages requires the Python CLI.</p>

@@ -29,7 +29,7 @@
   --accent: #34d399;
   --accent-soft: rgba(52, 211, 153, 0.14);
   --on-accent: #041911;
-  --rose: #f43f5e;
+  --rose: #ff7f95;
   --rose-soft: rgba(244, 63, 94, 0.16);
   --gold: #eab308;
   --gold-soft: rgba(234, 179, 8, 0.16);
@@ -53,7 +53,7 @@
   --on-accent: #ffffff;
   --rose: #be123c;
   --rose-soft: rgba(190, 18, 60, 0.11);
-  --gold: #a16207;
+  --gold: #874c05;
   --gold-soft: rgba(161, 98, 7, 0.11);
   --shadow: 0 12px 28px rgba(15, 31, 25, 0.08);
 }
